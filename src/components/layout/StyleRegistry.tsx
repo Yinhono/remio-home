@@ -46,7 +46,7 @@ export default function StyleRegistry() {
         ${font}
         .mio-fonts {
           font-family: ${arr.length
-            ? arr.join(",") + "," + fallback
+            ? arr.join(",") + (fallback ? "," + fallback : "")
             : fallback
             ? `HYTMR, ${fallback}`
             : fallback};

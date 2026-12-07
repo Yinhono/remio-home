@@ -6,6 +6,7 @@
  * @Description:
  */
 import type { Metadata } from "next";
+import ReactDOM from "react-dom";
 import { Layout } from "@/components/layout/Layout";
 import { AppProviders } from "@/providers";
 import { getConfig } from "@/lib/config";
@@ -37,6 +38,17 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const appConfig = await getConfig();
+  // 字体和图床域名提前建连，首屏文字和背景图不用等 DNS/TLS
+  for (const font of appConfig.globalStyle?.fonts || []) {
+    if (font?.src) {
+      ReactDOM.preload(font.src, {
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      });
+    }
+  }
+  ReactDOM.preconnect("https://img.nekoyin.com");
   // 客户端只需要 resources 和 globalStyle，整份 config 不进 flight 载荷
   const clientConfig = {
     resources: appConfig.resources,
