@@ -20,7 +20,7 @@ export function AppProviders({
   children,
   ver,
 }: Readonly<{
-  appConfig?: AppConfig;
+  appConfig?: Pick<AppConfig, "resources" | "globalStyle">;
   children: React.ReactNode;
   ver?: string;
 }>) {

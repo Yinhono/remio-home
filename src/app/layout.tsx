@@ -37,10 +37,15 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const appConfig = await getConfig();
+  // 客户端只需要 resources 和 globalStyle，整份 config 不进 flight 载荷
+  const clientConfig = {
+    resources: appConfig.resources,
+    globalStyle: appConfig.globalStyle,
+  };
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body className={`mio-scroll mio-fonts overflow-y-auto`}>
-        <AppProviders appConfig={appConfig} ver={process.env.VERSION || ""}>
+        <AppProviders appConfig={clientConfig} ver={process.env.VERSION || ""}>
           <Layout>{children}</Layout>
           <StyleRegistry />
         </AppProviders>

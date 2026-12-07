@@ -79,7 +79,17 @@ export default async function Home() {
       }
     >
       {renderMain({
-        ...others,
+        // 只传布局组件真正用到的字段，其余 config 字段不进 flight 载荷
+        name: others.name,
+        avatarConfig: others.avatarConfig,
+        subTitle: others.subTitle,
+        subTitleConfig: others.subTitleConfig,
+        links: others.links,
+        socialConfig: others.socialConfig,
+        sliders: others.sliders,
+        sitesConfig: others.sitesConfig,
+        primaryColor: others.primaryColor,
+        cardOpacity: bgConfig?.cardOpacity,
         footers,
         gapSize,
         istTransition,
