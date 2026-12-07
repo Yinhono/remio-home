@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "lint-staged": "lint-staged --allow-empty",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "subset-font": "node scripts/subset-font.mjs"
   },
   "author": "kasuie <i@kasuie.cc>",
   "license": "MIT",
