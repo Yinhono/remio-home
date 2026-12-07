@@ -8,13 +8,14 @@
 "use client";
 import { AvatarConfig } from "@/config/config";
 import { ImageProps, Image } from "./Image";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { clsx, transitions } from "@kasuie/utils";
 
 export type AvatarProps = {
   warpClass?: string;
   isShowMotion?: boolean;
-  motions?: object;
+  motions?: MotionSpec;
   animateStyle?: string;
   layoutStyle?: string;
 } & AvatarConfig &
@@ -38,13 +39,12 @@ export function Avatar({
   ...imageProps
 }: AvatarProps) {
   return (
-    <motion.div
+    <Anim
       className={clsx(
         "relative top-0 z-[1] inline-block rotate-0 cursor-pointer transition-[top,transform] duration-500 ease-in-out md:max-w-none",
         {
           "hover:top-[-10px]": hoverAnimate == "top",
           "hover:!rotate-[360deg] ": hoverAnimate == "rotate",
-          "animate-[light_4s_ease-in-out_infinite]": animateStyle == "glint",
           "rounded-full": !round || round == "full",
           "rounded-3xl": round == "3xl",
           "rounded-xl": round == "xl",
@@ -55,7 +55,8 @@ export function Avatar({
           [`${warpClass}`]: warpClass,
         }
       )}
-      {...(isShowMotion ? motions : {})}
+      motion={isShowMotion ? motions : undefined}
+      extraAnimation={animateStyle == "glint" ? "light 4s ease-in-out infinite" : undefined}
     >
       {animateStyle === "wave" && (
         <>
@@ -79,6 +80,6 @@ export function Avatar({
         })}
         {...imageProps}
       />
-    </motion.div>
+    </Anim>
   );
 }

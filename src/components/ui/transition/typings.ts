@@ -6,9 +6,9 @@
  * @Description:
  */
 import { TransitionsProps } from "@kasuie/utils";
-import type { HTMLMotionProps, m, TargetAndTransition } from "framer-motion";
+import type { HTMLAttributes, ReactNode } from "react";
 
-export interface BaseTransitionProps extends HTMLMotionProps<"div"> {
+export interface BaseTransitionProps extends HTMLAttributes<HTMLElement> {
   duration?: number;
 
   timeout?: {
@@ -17,16 +17,17 @@ export interface BaseTransitionProps extends HTMLMotionProps<"div"> {
   };
 
   delay?: number;
-  
-  animate?: boolean
-  
+
+  animate?: boolean;
+
   transitionkey?: TransitionsProps;
 
   animation?: {
-    enter?: TargetAndTransition["transition"];
-    exit?: TargetAndTransition["transition"];
+    enter?: { duration?: number; delay?: number };
+    exit?: { duration?: number; delay?: number };
   };
 
   lcpOptimization?: boolean;
-  as?: keyof typeof m;
+  as?: string;
+  children?: ReactNode;
 }

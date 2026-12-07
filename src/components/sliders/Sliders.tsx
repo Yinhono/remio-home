@@ -8,7 +8,8 @@
 "use client";
 
 import { clsx, isValidUrl } from "@kasuie/utils";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { SlidersConfig, Slider as SliderType } from "@/config/config";
 import { Slider } from "../ui/slider/Slider";
 
@@ -18,20 +19,20 @@ export const Sliders = ({
   title,
   cardOpacity,
   column = 2,
-  motions = {},
+  motions,
 }: SlidersConfig & {
-  motions?: object;
+  motions?: MotionSpec;
   cardOpacity?: number;
 }) => {
   if (!data?.length) return null;
 
   return (
-    <motion.div
+    <Anim
       style={{
         backgroundColor: `rgba(var(--mio-main), ${cardOpacity})`,
       }}
       className="z-[1] mb-8 w-[95vw] rounded p-4 pb-8 text-white/90 shadow-mio-link backdrop-blur md:w-[65vw]"
-      {...motions}
+      motion={motions}
     >
       {title && (
         <div className="mb-2 flex flex-nowrap items-center gap-2">
@@ -57,6 +58,6 @@ export const Sliders = ({
           );
         })}
       </ul>
-    </motion.div>
+    </Anim>
   );
 };

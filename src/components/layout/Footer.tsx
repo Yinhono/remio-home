@@ -9,7 +9,8 @@
 import { FooterConfig } from "@/config/config";
 import { ExternalLink } from "@kasuie/icon";
 import { clsx } from "@kasuie/utils";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { Image } from "@/components/ui/image/Image";
 import Link from "next/link";
 
@@ -18,7 +19,7 @@ export function Footer({
   motions,
 }: {
   footer?: string | FooterConfig;
-  motions?: object;
+  motions?: MotionSpec;
 }) {
   const renderMPS = (text: string) => {
     const regex = /备\s*(\d+?)号/;
@@ -36,8 +37,8 @@ export function Footer({
   };
 
   return (
-    <motion.footer
-      {...motions}
+    <Anim as="footer"
+      motion={motions}
       className="absolute bottom-2 left-1/2 z-10 !translate-x-[-50%] cursor-pointer select-none whitespace-nowrap text-sm text-white/90"
     >
       {typeof footer === "string" ? (
@@ -74,6 +75,6 @@ export function Footer({
           {footer?.MPSICP && renderMPS(footer.MPSICP)}
         </div>
       )}
-    </motion.footer>
+    </Anim>
   );
 }
