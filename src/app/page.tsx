@@ -7,6 +7,7 @@
  */
 import { Loader } from "@/components/ui/loader/Loader";
 import { Suspense } from "react";
+import ReactDOM from "react-dom";
 import { getConfig, transformConfig } from "@/lib/config";
 import { MainEffect } from "@/components/effect/MainEffect";
 import { getMotion } from "@/lib/motion";
@@ -39,6 +40,27 @@ export default async function Home() {
   } = transformConfig(await getConfig());
 
   const { bodyHtml } = resources || {};
+
+  // 首屏背景图提前预加载，不等 CSS 和 JS 发现它再下载
+  const videoExts = [".mp4", ".webm", ".ogg", ".mov", ".avi", ".flv", ".mkv"];
+  const isVideoUrl = (url?: string) =>
+    !!url && videoExts.some((ext) => url.split("?")[0].toLowerCase().endsWith(ext));
+  const firstBg = bgConfig?.bgs?.[0];
+  const firstMbg = bgConfig?.mbgs?.[0];
+  // React 18 的 preload 不支持 media，用 imageSrcSet 按视口宽度选图，
+  // 选中的 URL 与 CSS 背景请求的 URL 一致，不会重复下载
+  if (firstBg && firstMbg && !isVideoUrl(firstBg) && !isVideoUrl(firstMbg)) {
+    ReactDOM.preload(firstBg, {
+      as: "image",
+      fetchPriority: "high",
+      imageSrcSet: `${firstMbg} 768w, ${firstBg} 1280w`,
+      imageSizes: "100vw",
+    });
+  } else if (firstBg && !isVideoUrl(firstBg)) {
+    ReactDOM.preload(firstBg, { as: "image", fetchPriority: "high" });
+  } else if (firstMbg && !isVideoUrl(firstMbg)) {
+    ReactDOM.preload(firstMbg, { as: "image", fetchPriority: "high" });
+  }
 
   const renderMain = (props: any) => {
     if (style === "horizontal") {
