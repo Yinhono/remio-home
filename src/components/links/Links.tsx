@@ -13,7 +13,8 @@ import Link from "next/link";
 import { ExternalLink, DotsHorizontal } from "@kasuie/icon";
 import { clsx } from "@kasuie/utils";
 import { Site, SitesConfig } from "@/config/config";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import dynamic from "next/dynamic";
 import { CSSProperties } from "react";
 
@@ -31,14 +32,14 @@ export function Links({
     hoverBlur: true,
     modal: true,
   },
-  motions = {},
+  motions,
 }: {
   primaryColor?: string;
   cardOpacity?: number;
   staticSites: Array<Site>;
   modalSites: Array<Site>;
   sitesConfig?: SitesConfig;
-  motions?: object;
+  motions?: MotionSpec;
 }) {
   const { isVisible, openModal, closeModal } = useModal();
 
@@ -141,8 +142,8 @@ export function Links({
   };
 
   return (
-    <motion.div
-      {...motions}
+    <Anim
+      motion={motions}
       className="group/links z-[1] mt-3 flex w-[95vw] flex-wrap justify-evenly gap-x-4 gap-y-6 md:mt-8 md:w-[65vw]"
     >
       {staticSites.map((v, index) => linkItem(v, index))}
@@ -163,6 +164,6 @@ export function Links({
           </div>
         </Modal>
       ) : null}
-    </motion.div>
+    </Anim>
   );
 }

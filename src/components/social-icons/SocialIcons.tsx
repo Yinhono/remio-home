@@ -22,7 +22,8 @@ import {
 import Link from "next/link";
 import { Avatar } from "../ui/image/Avatar";
 import { clsx, isValidUrl } from "@kasuie/utils";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { Link as LinkType } from "@/config/config";
 import { ATransition } from "../ui/transition/ATransition";
 
@@ -31,7 +32,7 @@ export const SocialIcons = ({
   autoAnimate = true,
   ripple = true,
   loading = false,
-  motions = {},
+  motions,
   initialDelay = 0,
   warpClass = "",
 }: {
@@ -39,7 +40,7 @@ export const SocialIcons = ({
   autoAnimate?: boolean;
   ripple?: boolean;
   loading?: boolean | string;
-  motions?: any;
+  motions?: MotionSpec;
   initialDelay?: number;
   warpClass?: string;
 }) => {
@@ -64,11 +65,11 @@ export const SocialIcons = ({
   };
 
   return (
-    <motion.div
+    <Anim
       className={clsx("z-[1] px-4 md:px-0", {
         [`${warpClass}`]: warpClass,
       })}
-      {...motions}
+      motion={motions}
     >
       <ul className="relative m-0 flex flex-wrap justify-center gap-6 md:gap-9">
         {links?.map((v: LinkType, index: number) => {
@@ -113,6 +114,6 @@ export const SocialIcons = ({
           );
         })}
       </ul>
-    </motion.div>
+    </Anim>
   );
 };

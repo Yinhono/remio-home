@@ -9,7 +9,8 @@
 import { SubTitleConfig } from "@/config/config";
 import { clsx } from "@kasuie/utils";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { TextUpView } from "../ui/transition/TextUpView";
 
 export function TextEffect({
@@ -23,8 +24,8 @@ export function TextEffect({
   loopTyping = false,
   typingCursor = true,
   gapDelay = 0.05,
-  motions = {},
-}: SubTitleConfig & { text?: string; motions?: object }) {
+  motions,
+}: SubTitleConfig & { text?: string; motions?: MotionSpec }) {
   const [heartCount, setHeartCount] = useState(0);
   const [subTitle, setSubTitle] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -133,14 +134,14 @@ export function TextEffect({
 
   if (!subTitle && !loadingText && !tempText) {
     return isLoading ? (
-      <motion.div className="min-h-[30px] z-[1]" {...motions}>
+      <Anim className="min-h-[30px] z-[1]" motion={motions}>
         ...
-      </motion.div>
+      </Anim>
     ) : null;
   }
 
   return (
-    <motion.div
+    <Anim
       className={clsx(
         `k-words-hearts z-[1] relative mx-4 min-h-[30px] text-center text-[20px] text-white sm:mx-0`,
         {
@@ -150,7 +151,7 @@ export function TextEffect({
       style={{
         textShadow: shadow ? "2px 2px 1px skyblue" : "",
       }}
-      {...motions}
+      motion={motions}
     >
       <TextUpView
         className="inline-block"
@@ -163,22 +164,19 @@ export function TextEffect({
         <span className="animate-[mio-pulse_.7s_infinite]">|</span>
       ) : null}
       {heart && (
-        <motion.span
+        <span
           className={clsx(
             `absolute right-[-10px] top-[30%] h-[6px] w-[6px] rotate-[75deg] bg-[#cc2a5d] opacity-100 before:absolute before:left-0 before:top-0 before:h-full before:w-full before:translate-x-[-50%] before:rounded-[100px] before:bg-[#cc2a5d] before:content-[''] after:absolute after:left-0 after:top-0 after:h-full after:w-full after:translate-y-[-50%] after:rounded-[100px] after:bg-[#cc2a5d] after:content-['']`,
             {
               "!opacity-0": loadingText && loadingText != subTitle,
             }
           )}
-          initial={{ opacity: 0.001 }}
-          animate={{
-            opacity: 1,
-            transition: {
-              duration: 0.1,
-              delay: loading === "wave" ? loadingText?.length * gapDelay : 0,
-            },
+          style={{
+            animation: `mio-fade-in 0.1s ease-out ${
+              loading === "wave" ? (loadingText?.length || 0) * gapDelay : 0
+            }s backwards`,
           }}
-        ></motion.span>
+        ></span>
       )}
       {showFrom ? (
         <TextUpView
@@ -195,6 +193,6 @@ export function TextEffect({
           {from}
         </TextUpView>
       ) : null}
-    </motion.div>
+    </Anim>
   );
 }

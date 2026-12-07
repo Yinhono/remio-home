@@ -8,7 +8,8 @@
 "use client";
 import { ExternalLink, Setting } from "@kasuie/icon";
 import { clsx } from "@kasuie/utils";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { ThemeSwitcher } from "../ui/switcher/ThemeSwitcher";
 import { getMotion, showMotion } from "@/lib/motion";
 import { useTheme } from "next-themes";
@@ -26,7 +27,7 @@ export function Controller({
   hasMedia,
   handleMuteUnmute,
 }: {
-  motions?: object;
+  motions?: MotionSpec;
   theme?: string;
   hasMedia?: boolean;
   handleMuteUnmute?: Function;
@@ -44,8 +45,8 @@ export function Controller({
   const hidden = !hasMedia && theme != "switcher";
 
   return (
-    <motion.div
-      {...motions}
+    <Anim
+      motion={motions}
       className={clsx(
         "group fixed bottom-6 right-6 z-10 flex cursor-pointer select-none flex-col items-center justify-center gap-2 whitespace-nowrap text-sm text-white/90 [@media(pointer:coarse)]:hidden",
         {
@@ -60,6 +61,6 @@ export function Controller({
       <div className="px-2">
         <Setting size={22} />
       </div>
-    </motion.div>
+    </Anim>
   );
 }

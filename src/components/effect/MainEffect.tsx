@@ -8,10 +8,118 @@
 "use client";
 import { BgConfig } from "@/config/config";
 import { isClientSide, aSakura, clsx } from "@kasuie/utils";
-import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { variants, showMotion } from "@/lib/motion";
+import { variants, type BgVariant, type MotionSpec } from "@/lib/motion";
 import { Controller } from "../controller/Controller";
+
+type BgTarget = BgVariant["initial"];
+
+const toFrame = (t: BgTarget): Keyframe => ({
+  opacity: t.opacity,
+  transform: `translate(${t.x ?? 0}px, ${t.y ?? 0}px) scale(${t.scale ?? 1})`,
+});
+
+/**
+ * 背景层：挂载时播进入动画，exiting 时播退出动画后回调移除。
+ * 首帧不播进入动画，背景直接可见，不拖 LCP。
+ */
+function BgLayer({
+  url,
+  isMbg,
+  layerKey,
+  exiting,
+  animateEnter,
+  onExited,
+  variant,
+  transitionTime,
+  autoAnimate,
+  baseClass,
+  videoRef,
+  isVideo,
+}: {
+  url: string;
+  isMbg: boolean;
+  layerKey: number;
+  exiting: boolean;
+  animateEnter: boolean;
+  onExited: () => void;
+  variant: BgVariant;
+  transitionTime?: number;
+  autoAnimate?: boolean;
+  baseClass: string;
+  videoRef: React.RefObject<HTMLVideoElement>;
+  isVideo: (url: string) => boolean;
+}) {
+  const ref = useRef<HTMLElement | null>(null);
+  const duration = (transitionTime || 0.7) * 1000;
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !animateEnter) return;
+    const anim = el.animate([toFrame(variant.initial), toFrame(variant.animate)], {
+      duration,
+      easing: "ease-in-out",
+      fill: "backwards",
+    });
+    return () => anim.cancel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !exiting) return;
+    const anim = el.animate([toFrame(variant.animate), toFrame(variant.exit)], {
+      duration,
+      easing: "ease-in-out",
+      fill: "forwards",
+    });
+    anim.onfinish = onExited;
+    const fallback = setTimeout(onExited, duration + 100);
+    return () => {
+      anim.cancel();
+      clearTimeout(fallback);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exiting]);
+
+  const classNames = clsx(baseClass, {
+    "md:hidden": isMbg,
+    "[@media(max-width:768px)]:hidden": !isMbg,
+  });
+
+  if (isVideo(url)) {
+    return (
+      <video
+        ref={videoRef as any}
+        className={clsx(`${classNames} object-cover`)}
+        preload="auto"
+        src={url}
+        loop
+        muted
+        autoPlay
+      ></video>
+    );
+  }
+
+  return (
+    <div
+      ref={ref as any}
+      className={clsx(classNames, {
+        "animate-[mio-bg-top_6s_linear_reverse_infinite]":
+          layerKey % 4 == 0 && autoAnimate,
+        "animate-[mio-bg-bottom_6s_linear_reverse_infinite]":
+          layerKey % 4 == 1 && autoAnimate,
+        "animate-[mio-bg-right_6s_linear_reverse_infinite]":
+          layerKey % 4 == 2 && autoAnimate,
+        "animate-[mio-bg-left_6s_linear_reverse_infinite]":
+          layerKey % 4 == 3 && autoAnimate,
+      })}
+      style={{
+        backgroundImage: `url(${url})`,
+      }}
+    ></div>
+  );
+}
 
 export function MainEffect({
   bgArr,
@@ -25,12 +133,12 @@ export function MainEffect({
   transitionStyle = "default",
   autoAnimate,
   theme,
-  motions = {},
+  motions,
 }: BgConfig & {
   bgArr: string[];
   mbgArr: string[];
   theme?: string;
-  motions?: object;
+  motions?: MotionSpec;
 }) {
   const videoExtensions = [
     ".mp4",
@@ -43,10 +151,10 @@ export function MainEffect({
   ];
 
   const [index, setIndex] = useState<number>(0);
+  const [prevIndex, setPrevIndex] = useState<number | null>(null);
 
   const [mindex, setMindex] = useState<number>(0);
-
-  const [variant, setVariant] = useState<Object>({});
+  const [prevMindex, setPrevMindex] = useState<number | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -57,6 +165,10 @@ export function MainEffect({
   const [hasMedia, setHasMedia] = useState(false);
 
   const [vPlaying, setVPlaying] = useState(false);
+
+  const variant: BgVariant = autoAnimate
+    ? variants.default
+    : variants[transitionStyle] || variants.default;
 
   useEffect(() => {
     if (isClientSide && bgStyle && document) {
@@ -80,7 +192,10 @@ export function MainEffect({
     if (bgArr && bgArr.length > 1 && carousel) {
       const timer = setInterval(
         () => {
-          setIndex((prevIndex) => (prevIndex + 1) % bgArr.length);
+          setIndex((prev) => {
+            setPrevIndex(prev);
+            return (prev + 1) % bgArr.length;
+          });
         },
         Math.max((carouselGap || 5) * 1000, 3000)
       );
@@ -92,21 +207,16 @@ export function MainEffect({
     if (mbgArr && mbgArr.length > 1 && carousel) {
       const timer = setInterval(
         () => {
-          setMindex((prevMindex) => (prevMindex + 1) % mbgArr.length);
+          setMindex((prev) => {
+            setPrevMindex(prev);
+            return (prev + 1) % mbgArr.length;
+          });
         },
         Math.max((carouselGap || 5) * 1000, 3000)
       );
       return () => clearInterval(timer);
     }
   }, [mbgArr, carousel]);
-
-  useEffect(() => {
-    if (!autoAnimate) {
-      transitionStyle
-        ? setVariant(variants.default)
-        : setVariant(variants[transitionStyle]);
-    }
-  }, [autoAnimate, transitionStyle]);
 
   useEffect(() => {
     if (mbgArr?.length) {
@@ -171,98 +281,63 @@ export function MainEffect({
     }
   );
 
-  const renderVideo = (
-    src: string,
-    className: string = "",
-    key: number | string
-  ) => {
-    return (
-      <>
-        <motion.video
-          key={`v:${key}:${src}`}
-          ref={videoRef}
-          className={clsx(`${className} object-cover`)}
-          preload="auto"
-          src={src}
-          loop
-          muted
-          autoPlay
-          {...variant}
-          transition={{
-            duration: transitionTime || 0.7,
-            ease: "easeInOut",
-          }}
-        ></motion.video>
-      </>
-    );
-  };
-
   const renderAudio = (url: string) => {
     return <audio ref={audioRef} src={url} />;
   };
 
-  const renderIframe = (
-    src: string,
-    className: string = "",
-    key: number | string
+  const renderLayers = (
+    arr: string[] | undefined,
+    current: number,
+    prev: number | null,
+    clearPrev: () => void,
+    isMbg: boolean
   ) => {
+    if (!arr?.length) return null;
     return (
-      <iframe
-        key={key}
-        src={`${src}&danmaku=0&autoplay=1&mute=0`}
-        className={clsx(`${className} object-cover`)}
-        scrolling="no"
-        frameBorder="no"
-        allowFullScreen
-        allow="autoplay; encrypted-media; gyroscope; web-share"
-      />
-    );
-  };
-
-  const renderBg = (url: string, isMbg: boolean, key: number) => {
-    const classNames = clsx(className, {
-      "md:hidden": isMbg,
-      "[@media(max-width:768px)]:hidden": !isMbg,
-    });
-
-    if (!url) return null;
-
-    if (isVideo(url)) return renderVideo(url, classNames, url);
-
-    return (
-      <motion.div
-        key={`${key}:${url}`}
-        className={clsx(classNames, {
-          "animate-[mio-bg-top_6s_linear_reverse_infinite]":
-            key % 4 == 0 && autoAnimate,
-          "animate-[mio-bg-bottom_6s_linear_reverse_infinite]":
-            key % 4 == 1 && autoAnimate,
-          "animate-[mio-bg-right_6s_linear_reverse_infinite]":
-            key % 4 == 2 && autoAnimate,
-          "animate-[mio-bg-left_6s_linear_reverse_infinite]":
-            key % 4 == 3 && autoAnimate,
-        })}
-        style={{
-          backgroundImage: `url(${url})`,
-        }}
-        {...variant}
-        transition={{
-          duration: transitionTime || 0.7,
-          ease: "easeInOut",
-        }}
-      ></motion.div>
+      <>
+        {prev !== null && prev !== current && arr[prev] && (
+          <BgLayer
+            key={`prev:${prev}:${arr[prev]}`}
+            url={arr[prev]}
+            isMbg={isMbg}
+            layerKey={prev}
+            exiting
+            animateEnter={false}
+            onExited={clearPrev}
+            variant={variant}
+            transitionTime={transitionTime}
+            autoAnimate={autoAnimate}
+            baseClass={className}
+            videoRef={videoRef}
+            isVideo={isVideo}
+          />
+        )}
+        {arr[current] && (
+          <BgLayer
+            key={`cur:${current}:${arr[current]}`}
+            url={arr[current]}
+            isMbg={isMbg}
+            layerKey={current}
+            exiting={false}
+            animateEnter={prev !== null}
+            onExited={() => {}}
+            variant={variant}
+            transitionTime={transitionTime}
+            autoAnimate={autoAnimate}
+            baseClass={className}
+            videoRef={videoRef}
+            isVideo={isVideo}
+          />
+        )}
+      </>
     );
   };
 
   return (
     <section className="z-0">
-      <AnimatePresence>
-        {bgArr && renderBg(bgArr[index], false, index)}
-        {mbgArr && renderBg(mbgArr[mindex], true, mindex)}
-        {audio && renderAudio(audio)}
-        {/* {bgArr && bgArr.map((v, i) => renderBg(v, false, i))}
-        {mbgArr && mbgArr.map((v, i) => renderBg(v, true, i))} */}
-      </AnimatePresence>
+      {renderLayers(bgArr, index, prevIndex, () => setPrevIndex(null), false)}
+      {renderLayers(mbgArr, mindex, prevMindex, () => setPrevMindex(null), true)}
+      {audio && renderAudio(audio)}
       <Controller
         theme={theme}
         hasMedia={hasMedia}

@@ -9,7 +9,8 @@
 import { useTheme } from "next-themes";
 import { BaseSyntheticEvent, useEffect, useState } from "react";
 import { clsx, storage } from "@kasuie/utils";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 
 export const ThemeSwitcher = ({
   className = "relative",
@@ -20,7 +21,7 @@ export const ThemeSwitcher = ({
   className?: string;
   size?: number;
   theme?: string;
-  motions?: object;
+  motions?: MotionSpec;
 }) => {
   const { setTheme } = useTheme();
 
@@ -46,8 +47,8 @@ export const ThemeSwitcher = ({
   if (theme != "switcher") return null;
 
   return (
-    <motion.label
-      {...motions}
+    <Anim as="label"
+      motion={motions}
       className={`z-10 inline-flex cursor-pointer items-center ${className}`}
     >
       <input
@@ -66,6 +67,6 @@ export const ThemeSwitcher = ({
           }
         )}
       ></div>
-    </motion.label>
+    </Anim>
   );
 };

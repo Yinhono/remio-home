@@ -7,7 +7,8 @@
  */
 "use client";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { Anim } from "@/components/ui/anim/Anim";
+import type { MotionSpec } from "@/lib/motion";
 import { clsx } from "@kasuie/utils";
 import { SpeakerLoud, SpeakerOff } from "@kasuie/icon";
 
@@ -20,7 +21,7 @@ export const MuteSwitcher = ({
   className?: string;
   size?: number;
   onSwitch?: Function;
-  motions?: object;
+  motions?: MotionSpec;
 }) => {
   const [checked, setChecked] = useState(true);
 
@@ -39,7 +40,7 @@ export const MuteSwitcher = ({
   };
 
   return (
-    <motion.div {...motions} className={className}>
+    <Anim motion={motions} className={className}>
       <div
         onClick={onChange}
         className="relative z-10 flex h-8 w-8 cursor-pointer items-center justify-center overflow-hidden rounded-full bg-white/15 opacity-75 shadow-[2px_2px_10px_rgba(0,0,0,0.13)] transition duration-300 hover:opacity-100"
@@ -65,6 +66,6 @@ export const MuteSwitcher = ({
           <SpeakerOff size={16} />
         </div>
       </div>
-    </motion.div>
+    </Anim>
   );
 };

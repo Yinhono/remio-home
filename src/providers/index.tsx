@@ -8,8 +8,6 @@
 "use client";
 import { isClientSide } from "@kasuie/utils";
 import { ThemeProvider } from "next-themes";
-import { useRouter } from "next/navigation";
-import { NextUIProvider } from "@nextui-org/system";
 import { AppConfig } from "@/config/config";
 import StyledRegistry from "./StyleJsxProvider";
 import { createContext } from "react";
@@ -22,12 +20,10 @@ export function AppProviders({
   children,
   ver,
 }: Readonly<{
-  appConfig?: AppConfig;
+  appConfig?: Pick<AppConfig, "resources" | "globalStyle">;
   children: React.ReactNode;
   ver?: string;
 }>) {
-  const router = useRouter();
-
   const { js, css } = appConfig?.resources || {};
 
   if (isClientSide) {
@@ -41,13 +37,12 @@ export function AppProviders({
   }
 
   return (
-    <NextUIProvider navigate={router.push}>
-      <ThemeProvider
-        attribute="class"
-        key="themeProvider"
-        defaultTheme="light"
-        enableSystem
-      >
+    <ThemeProvider
+      attribute="class"
+      key="themeProvider"
+      defaultTheme="light"
+      enableSystem
+    >
         {css?.length
           ? css?.map((v: string) => <link rel="stylesheet" key={v} href={v} />)
           : null}
@@ -59,7 +54,6 @@ export function AppProviders({
         <ConfigProvider.Provider value={{ appConfig: appConfig }}>
           <StyledRegistry>{children}</StyledRegistry>
         </ConfigProvider.Provider>
-      </ThemeProvider>
-    </NextUIProvider>
+    </ThemeProvider>
   );
 }

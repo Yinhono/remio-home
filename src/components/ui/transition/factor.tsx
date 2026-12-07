@@ -7,34 +7,42 @@
  */
 "use client";
 
-import { forwardRef, memo, useState } from "react";
-import { motion } from "framer-motion";
-import type {
-  HTMLMotionProps,
-  MotionProps,
-  Spring,
-  Target,
-  TargetAndTransition,
-} from "framer-motion";
-import type {
-  ForwardRefExoticComponent,
-  PropsWithChildren,
-  RefAttributes,
-} from "react";
+import { forwardRef, memo, useEffect, useRef } from "react";
+import type { ElementType, PropsWithChildren } from "react";
 import type { BaseTransitionProps } from "./typings";
 
-// import { isHydrationEnded } from '~/components/common/HydrationEndDetector'
-import { microReboundPreset } from "@kasuie/utils";
-
-export interface TransitionViewParams {
-  from?: Target;
-  to?: Target;
-  initial?: Target;
-  preset?: Spring;
+export interface TransitionTarget {
+  x?: number;
+  y?: number;
+  translateX?: number;
+  translateY?: number;
+  scale?: number;
+  opacity?: number;
 }
 
+export interface TransitionViewParams {
+  from?: TransitionTarget;
+  to?: TransitionTarget;
+  initial?: TransitionTarget;
+  preset?: { type?: string; stiffness?: number; damping?: number };
+}
+
+const toFrame = (t?: TransitionTarget): Keyframe => {
+  if (!t) return {};
+  const x = t.x ?? t.translateX ?? 0;
+  const y = t.y ?? t.translateY ?? 0;
+  const frame: Keyframe = {
+    transform: `translate(${x}px, ${y}px) scale(${t.scale ?? 1})`,
+  };
+  if (t.opacity !== undefined) frame.opacity = t.opacity;
+  return frame;
+};
+
+// 原 framer-motion spring(stiffness 300, damping 20) 的近似曲线，带一点回弹
+const SPRING_EASING = "cubic-bezier(0.34, 1.3, 0.64, 1)";
+
 export const createTransitionView = (params: TransitionViewParams) => {
-  const { from, to, initial, preset } = params;
+  const { from, to, initial } = params;
 
   const TransitionView = forwardRef<
     HTMLElement,
@@ -48,58 +56,42 @@ export const createTransitionView = (params: TransitionViewParams) => {
       as = "div",
       delay = 0,
       lcpOptimization = false,
+      transitionkey,
       ...rest
     } = props;
 
-    const { enter = delay, exit = delay } = timeout;
+    const { enter = delay } = timeout;
+    const Tag = as as ElementType;
+    const innerRef = useRef<HTMLElement | null>(null);
 
-    const MotionComponent = motion[as] as ForwardRefExoticComponent<
-      HTMLMotionProps<any> & RefAttributes<HTMLElement>
-    >;
-
-    const [stableIsHydrationEnded] = useState(true);
-
-    if (!animate) {
-      return <MotionComponent {...rest}>{props.children}</MotionComponent>
-    }
-
-    const motionProps: MotionProps = {
-      initial: initial || from,
-      animate: {
-        ...to,
-        transition: {
-          duration,
-          ...(preset || microReboundPreset),
-          ...animation.enter,
-          delay: enter / 1000,
-        },
-      },
-      transition: {
-        duration,
-      },
-      exit: {
-        ...from,
-        transition: {
-          duration,
-          ...animation.exit,
-          delay: exit / 1000,
-        } as TargetAndTransition["transition"],
-      },
-    };
-
-    // if (lcpOptimization && !stableIsHydrationEnded) {
-    //   motionProps.initial = to;
-    //   delete motionProps.animate;
-    // }
+    useEffect(() => {
+      const el = innerRef.current;
+      if (!animate || !el) return;
+      const anim = el.animate([toFrame(initial || from), toFrame(to)], {
+        duration: (animation.enter?.duration ?? duration) * 1000,
+        delay: enter,
+        easing: SPRING_EASING,
+        fill: "backwards",
+      });
+      return () => anim.cancel();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     return (
-      <MotionComponent ref={ref} {...motionProps} {...rest}>
+      <Tag
+        ref={(node: HTMLElement | null) => {
+          innerRef.current = node;
+          if (typeof ref === "function") ref(node);
+          else if (ref) (ref as any).current = node;
+        }}
+        {...rest}
+      >
         {props.children}
-      </MotionComponent>
+      </Tag>
     );
   });
   TransitionView.displayName = `forwardRef(TransitionView)`;
-  const MemoedTransitionView = memo(TransitionView); // 优化性能，防止不必要的重新渲染
+  const MemoedTransitionView = memo(TransitionView);
   MemoedTransitionView.displayName = `MemoedTransitionView`;
   return MemoedTransitionView;
 };

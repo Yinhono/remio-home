@@ -39,3 +39,6 @@ next-env.d.ts
 sw.*
 workbox-*
 swe-worker-*
+
+# 构建时自动切的字体子集
+/public/fonts/huakang.woff2

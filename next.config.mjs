@@ -49,4 +49,14 @@ const nextConfig = {
   },
 };
 
-export default withPWA(nextConfig);
+export default async (phase) => {
+  // 构建和本地开发时自动切字体子集，改 config 文案不用手动切
+  if (
+    phase === "phase-production-build" ||
+    phase === "phase-development-server"
+  ) {
+    const { subsetHuakang } = await import("./scripts/subset-font.mjs");
+    await subsetHuakang();
+  }
+  return withPWA(nextConfig);
+};
