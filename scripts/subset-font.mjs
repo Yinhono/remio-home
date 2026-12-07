@@ -1,6 +1,6 @@
 // 构建时自动切字体子集：扫描 config.json 和源码里用到的字，
 // 从完整字体切出 public/fonts/huakang.woff2。改文案不用再手动切。
-import { readFileSync, writeFileSync, readdirSync, statSync} from "fs";
+import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync} from "fs";
 import { join, dirname} from "path";
 import { fileURLToPath} from "url";
 import subsetFont from "subset-font";
@@ -59,6 +59,7 @@ for (const ch of collectFromSource()) chars.add(ch);
 const text = [...chars].sort().join("");
 const input = readFileSync(SRC_FONT);
 const output = await subsetFont(input, text, { targetFormat: "woff2"});
+mkdirSync(dirname(OUT_FONT), { recursive: true });
 writeFileSync(OUT_FONT, output);
 console.log(
 `[subset-font] ${chars.size} chars -> public/fonts/huakang.woff2 (${output.length} bytes)`
