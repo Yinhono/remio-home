@@ -48,7 +48,7 @@ export default async function RootLayout({
       });
     }
   }
-  ReactDOM.preconnect("https://img.nekoyin.com");
+  ReactDOM.preconnect("https://cdn.nodeimage.com");
   // 客户端只需要 resources 和 globalStyle，整份 config 不进 flight 载荷
   const clientConfig = {
     resources: appConfig.resources,
