@@ -1,4 +1,8 @@
 :root {
+  /* 原 NextUI 主题变量，tailwind 颜色 mio-main/mio-text-default 引用 */
+  --mio-background: 0 0% 100%;
+  --mio-foreground: 201.82 24.44% 8.82%;
+
   --mio-main: 255, 255, 255;
 
   --mio-bg: 249, 249, 249;
@@ -17,6 +21,12 @@
   --mio-message-info: 28, 119, 255;
   --mio-message-warning: 255, 192, 7;
   --mio-message-error: 241, 52, 67;
+}
+
+.dark,
+[data-theme="dark"] {
+  --mio-background: 0 0% 0%;
+  --mio-foreground: 210 5.56% 92.94%;
 }
 
 @media (prefers-color-scheme: dark) {

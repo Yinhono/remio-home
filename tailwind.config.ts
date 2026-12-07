@@ -6,7 +6,6 @@
  * @Description:
  */
 import type { Config } from "tailwindcss";
-const { nextui } = require("@nextui-org/theme");
 
 const config: Config = {
   darkMode: ["class", '[data-theme="dark"]'],
@@ -14,7 +13,6 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/@nextui-org/theme/dist/components/(accordion|checkbox|skeleton|select|radio|input|slider).js",
   ],
   theme: {
     extend: {
@@ -101,6 +99,6 @@ const config: Config = {
       },
     },
   },
-  plugins: [nextui({ prefix: "mio" })],
+  plugins: [],
 };
 export default config;
