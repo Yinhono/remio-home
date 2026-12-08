@@ -57,12 +57,25 @@ export const createTransitionView = (params: TransitionViewParams) => {
       delay = 0,
       lcpOptimization = false,
       transitionkey,
+      style,
       ...rest
     } = props;
 
     const { enter = delay } = timeout;
     const Tag = as as ElementType;
     const innerRef = useRef<HTMLElement | null>(null);
+
+    // SSR 先把 from 状态写进内联样式，hydration 前元素就是隐藏的，
+    // 否则 JS 没跑到之前元素会先露出来再跳回去播动画（原 framer-motion 也是 SSR 写 initial）。
+    const fromFrame = toFrame(initial || from);
+    const initialStyle: Record<string, string | number> = animate
+      ? {
+          ...(fromFrame.opacity !== undefined && fromFrame.opacity !== null
+            ? { opacity: fromFrame.opacity as string | number }
+            : {}),
+          transform: fromFrame.transform as string,
+        }
+      : {};
 
     useEffect(() => {
       const el = innerRef.current;
@@ -73,7 +86,16 @@ export const createTransitionView = (params: TransitionViewParams) => {
         easing: SPRING_EASING,
         fill: "backwards",
       });
-      return () => anim.cancel();
+      // 动画结束后清掉 SSR 的 from 内联样式，不然 fill 失效后元素会弹回隐藏状态
+      anim.onfinish = () => {
+        el.style.opacity = "";
+        el.style.transform = "";
+      };
+      return () => {
+        anim.cancel();
+        el.style.opacity = "";
+        el.style.transform = "";
+      };
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
@@ -84,6 +106,7 @@ export const createTransitionView = (params: TransitionViewParams) => {
           if (typeof ref === "function") ref(node);
           else if (ref) (ref as any).current = node;
         }}
+        style={{ ...initialStyle, ...style }}
         {...rest}
       >
         {props.children}
